@@ -422,7 +422,7 @@ async function AdminContent() {
           {approvedEmails && approvedEmails.length > 0 ? (
             <ul className="divide-y divide-hf-border text-sm">
               {approvedEmails.map((entry) => {
-                const hasAccount = userByEmail.has(entry.email);
+                const existingUser = userByEmail.get(entry.email);
                 return (
                   <li
                     key={entry.id}
@@ -439,14 +439,19 @@ async function AdminContent() {
                       ) : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                      {!hasAccount && entry.is_active ? (
+                      {!existingUser && entry.is_active ? (
                         <CreateLoginInlineForm
                           email={entry.email}
                           role={entry.role}
                         />
+                      ) : existingUser && entry.is_active ? (
+                        <ResetPasswordInlineButton
+                          userId={existingUser.id}
+                          label="Generate password"
+                        />
                       ) : (
                         <span className="rounded-lg bg-hf-grey px-2.5 py-1 text-neutral-700">
-                          {hasAccount ? "Login ready" : "No login"}
+                          {existingUser ? "Login ready" : "No login"}
                         </span>
                       )}
                       <span className="rounded-lg bg-hf-grey px-2.5 py-1 uppercase text-hf-black">

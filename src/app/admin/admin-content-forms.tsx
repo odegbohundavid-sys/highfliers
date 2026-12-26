@@ -360,7 +360,13 @@ export function CreateLoginInlineForm({
   );
 }
 
-export function ResetPasswordInlineButton({ userId }: { userId: string }) {
+export function ResetPasswordInlineButton({
+  userId,
+  label = "Reset password",
+}: {
+  userId: string;
+  label?: string;
+}) {
   const [state, action, pending] = useActionState(
     resetUserPasswordAction,
     initialState
@@ -371,7 +377,7 @@ export function ResetPasswordInlineButton({ userId }: { userId: string }) {
       <form action={action} className="inline-flex items-center">
         <input type="hidden" name="user_id" value={userId} />
         <Button type="submit" variant="outline" size="sm" disabled={pending}>
-          {pending ? "Resetting..." : "Reset password"}
+          {pending ? "Generating..." : label}
         </Button>
       </form>
       <FeedbackBanner state={state} />
