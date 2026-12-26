@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Log — HIGHFLIERS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-blue': '#0A73F0',
+        'brand-blue-dark': '#005AC1',
+        'ink-black': '#000000',
+        'pure-white': '#FFFFFF',
+        'soft-grey': '#F1F1F3',
+        'surface': '#FFFFFF',
+        'on-surface': '#000000',
+        'surface-muted': '#F1F1F3',
+        'on-surface-muted': '#454749',
+        'surface-dark': '#000000',
+        'on-surface-dark': '#FFFFFF',
+        'outline': '#000000',
+        'outline-subtle': '#E2E2E4',
+        'status-green': '#006D30',
+        'status-green-bg': '#C5FFCA',
+        'status-amber': '#9B4500',
+        'status-amber-bg': '#FFEDE5',
+        'status-red': '#B91C1C',
+        'status-red-bg': '#FFEDEA',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'label': ['"Montserrat"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col justify-between pb-[88px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-blue inline-block" aria-hidden="true"></span>
+          <span class="font-label text-label-md tracking-widest uppercase text-on-surface" data-design-text-token="label-md">HIGHFLIERS</span>
+        </div>
+        <!-- Saved-Offline Status Badge -->
+        <span id="offline-badge" data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-amber-bg text-ink-black">
+          <span class="w-2 h-2 rounded-full bg-status-amber inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Saved Offline</span>
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">Quick study log</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Log a session in under 30 seconds. Syncs when online.</p>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="px-page-margin flex flex-col gap-section">
+
+      <!-- Course Quick-Pick -->
+      <section aria-labelledby="course-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 bg-ink-black inline-block shrink-0" aria-hidden="true"></span>
+          <h2 id="course-heading" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Course</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm" role="radiogroup" aria-label="Select course">
+          <button type="button" data-course="Research Methods" aria-pressed="true" class="course-chip min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-surface-dark text-on-surface-dark font-label text-label-md text-left">Research Methods</button>
+          <button type="button" data-course="Cognitive Lab" aria-pressed="false" class="course-chip min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-surface-muted text-on-surface font-label text-label-md text-left">Cognitive Lab</button>
+          <button type="button" data-course="Honors Thesis" aria-pressed="false" class="course-chip min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-surface-muted text-on-surface font-label text-label-md text-left">Honors Thesis</button>
+          <button type="button" data-course="Stats Seminar" aria-pressed="false" class="course-chip min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-surface-muted text-on-surface font-label text-label-md text-left">Stats Seminar</button>
+        </div>
+      </section>
+
+      <!-- Duration Chips inside Thin Black Flight-Path Frame -->
+      <section aria-labelledby="duration-heading" class="relative rounded-lg border border-outline bg-surface p-gutter-xl flex flex-col gap-gutter-md">
+        <span class="w-1.5 h-1.5 rounded-full bg-ink-black absolute -top-[3.5px] left-gutter-lg" aria-hidden="true"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-ink-black absolute -bottom-[3.5px] right-gutter-lg" aria-hidden="true"></span>
+
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-2 h-2 bg-ink-black inline-block shrink-0" aria-hidden="true"></span>
+            <h2 id="duration-heading" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Duration</h2>
+          </div>
+          <span id="duration-summary" data-design-text-token="label-md" class="font-label text-label-md text-brand-blue-dark tabular-nums">1.5 hrs</span>
+        </div>
+
+        <div class="grid grid-cols-5 gap-gutter-xs" role="radiogroup" aria-label="Select study duration">
+          <button type="button" data-duration="0.5 hrs" aria-pressed="false" class="dur-chip min-h-[48px] rounded-md bg-surface-muted text-on-surface font-label text-label-md tabular-nums">30m</button>
+          <button type="button" data-duration="1.0 hr" aria-pressed="false" class="dur-chip min-h-[48px] rounded-md bg-surface-muted text-on-surface font-label text-label-md tabular-nums">1h</button>
+          <button type="button" data-duration="1.5 hrs" aria-pressed="true" class="dur-chip min-h-[48px] rounded-md bg-brand-blue-dark text-on-surface-dark font-label text-label-md tabular-nums">1.5h</button>
+          <button type="button" data-duration="2.0 hrs" aria-pressed="false" class="dur-chip min-h-[48px] rounded-md bg-surface-muted text-on-surface font-label text-label-md tabular-nums">2h</button>
+          <button type="button" data-duration="3.0 hrs" aria-pressed="false" class="dur-chip min-h-[48px] rounded-md bg-surface-muted text-on-surface font-label text-label-md tabular-nums">3h</button>
+        </div>
+      </section>
+
+      <!-- Short Note -->
+      <section aria-labelledby="note-heading" class="flex flex-col gap-gutter-sm">
+        <label for="study-note" class="flex items-center gap-gutter-sm font-title text-title-md text-on-surface">
+          <span class="w-2 h-2 bg-ink-black inline-block shrink-0" aria-hidden="true"></span>
+          <span id="note-heading" data-design-text-token="title-md">Short Note</span>
+        </label>
+        <input id="study-note" type="text" value="Drafted 600 words for methodology outline" placeholder="What did you focus on?" class="w-full min-h-[48px] px-gutter-lg py-gutter-md rounded-md border border-outline bg-surface text-on-surface font-body text-body-md focus:border-brand-blue focus:ring-brand-blue">
+      </section>
+
+      <!-- Save Button -->
+      <section aria-label="Save study log">
+        <button id="save-log-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[56px] px-gutter-xl py-gutter-md rounded-lg bg-brand-blue text-on-surface-dark font-headline text-headline-md transition-colors duration-state-change ease-state-change hover:bg-brand-blue-dark">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">cloud_off</span>
+          <span data-design-text-token="headline-md">Save Entry Offline</span>
+        </button>
+      </section>
+
+      <!-- Saved-Offline Queued Card -->
+      <section aria-labelledby="queued-heading">
+        <article class="w-full rounded-lg bg-surface-muted p-gutter-xl flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-2 h-2 bg-ink-black inline-block shrink-0" aria-hidden="true"></span>
+              <h2 id="queued-heading" data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wider text-on-surface-muted">Pending Sync (1)</h2>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-amber-bg text-ink-black">
+              <span class="w-2 h-2 rounded-full bg-status-amber inline-block" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Saved Offline</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Research Methods · <span class="tabular-nums">1.5 hrs</span></p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Stored locally on device. Will upload automatically when connection returns.</p>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation: Home, Log (active), Library, Review, Profile -->
+    <nav aria-label="Primary" class="fixed bottom-0 left-0 right-0 z-20 max-w-[390px] mx-auto bg-surface border-t border-outline-subtle px-gutter-sm py-gutter-xs">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="#home" class="flex flex-col items-center justify-center min-h-[56px] gap-gutter-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#log" aria-current="page" class="flex flex-col items-center justify-center min-h-[56px] gap-gutter-xs text-brand-blue-dark">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">schedule</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Log</span>
+          </a>
+        </li>
+        <li>
+          <a href="#library" class="flex flex-col items-center justify-center min-h-[56px] gap-gutter-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu_book</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Library</span>
+          </a>
+        </li>
+        <li>
+          <a href="#review" class="flex flex-col items-center justify-center min-h-[56px] gap-gutter-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">rate_review</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Review</span>
+          </a>
+        </li>
+        <li>
+          <a href="#profile" class="flex flex-col items-center justify-center min-h-[56px] gap-gutter-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+
+
+</body></html>
