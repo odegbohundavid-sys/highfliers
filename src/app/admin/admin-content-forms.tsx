@@ -6,8 +6,10 @@ import type { GradeScaleEntry } from "@/types/database";
 import {
   addApprovedEmailAction,
   createAnnouncementAction,
+  createLoginForApprovedEmailAction,
   createSessionAction,
   markAttendanceAction,
+  resetUserPasswordAction,
   updateGradeScaleAction,
   type AdminSettingState,
 } from "./actions";
@@ -15,7 +17,10 @@ import {
 const initialState: AdminSettingState = { status: "idle" };
 
 function FeedbackBanner({ state }: { state: AdminSettingState }) {
+  const [copied, setCopied] = useState(false);
+
   if (state.status === "idle" || !state.message) return null;
+
   return (
     <div
       role="alert"
@@ -25,7 +30,27 @@ function FeedbackBanner({ state }: { state: AdminSettingState }) {
           : "border-status-green bg-status-green-bg text-status-green"
       }`}
     >
-      {state.message}
+      <p>{state.message}</p>
+      {state.tempPassword ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-hf-black bg-hf-white px-3 py-2 text-hf-black">
+          <code className="font-mono text-sm font-bold select-all">
+            {state.tempPassword}
+          </code>
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard?.writeText(state.tempPassword ?? "");
+              setCopied(true);
+            }}
+            className="cursor-pointer rounded-md bg-hf-black px-2.5 py-1 text-xs font-semibold text-hf-white"
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
+          <span className="text-[11px] text-neutral-600">
+            Shown once — not stored.
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -301,9 +326,56 @@ export function AddParticipantForm() {
       </FormField>
 
       <Button type="submit" variant="primary" size="md" disabled={pending}>
-        {pending ? "Adding..." : "Add Approved Email"}
+        {pending
+          ? "Creating Account..."
+          : "Add Participant & Generate Temporary Password"}
       </Button>
     </form>
+  );
+}
+
+export function CreateLoginInlineForm({
+  email,
+  role,
+}: {
+  email: string;
+  role: string;
+}) {
+  const [state, action, pending] = useActionState(
+    createLoginForApprovedEmailAction,
+    initialState
+  );
+
+  return (
+    <div className="space-y-2">
+      <form action={action} className="inline-flex items-center gap-2">
+        <input type="hidden" name="email" value={email} />
+        <input type="hidden" name="role" value={role} />
+        <Button type="submit" variant="primary" size="sm" disabled={pending}>
+          {pending ? "Creating..." : "Create login"}
+        </Button>
+      </form>
+      <FeedbackBanner state={state} />
+    </div>
+  );
+}
+
+export function ResetPasswordInlineButton({ userId }: { userId: string }) {
+  const [state, action, pending] = useActionState(
+    resetUserPasswordAction,
+    initialState
+  );
+
+  return (
+    <div className="space-y-2">
+      <form action={action} className="inline-flex items-center">
+        <input type="hidden" name="user_id" value={userId} />
+        <Button type="submit" variant="outline" size="sm" disabled={pending}>
+          {pending ? "Resetting..." : "Reset password"}
+        </Button>
+      </form>
+      <FeedbackBanner state={state} />
+    </div>
   );
 }
 

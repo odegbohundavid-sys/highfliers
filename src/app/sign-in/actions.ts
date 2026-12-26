@@ -1,7 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { diagnoseSignInFailure } from "@/lib/auth/password";
 import { getHomeRouteForRole, normalizeEmail } from "@/lib/auth/session";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import type { UserRecord } from "@/types/database";
@@ -12,14 +14,6 @@ export interface SignInActionState {
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function getAppUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (configured) {
-    return configured.replace(/\/+$/, "");
-  }
-  return "http://localhost:3000";
-}
 
 async function isEmailApproved(email: string): Promise<{
   approved: boolean;
@@ -41,61 +35,50 @@ async function isEmailApproved(email: string): Promise<{
   return { approved: Boolean(data) };
 }
 
-export async function sendMagicLinkAction(
-  _prevState: SignInActionState,
-  formData: FormData
-): Promise<SignInActionState> {
-  const { isConfigured } = getSupabaseEnv();
-  if (!isConfigured) {
-    return {
-      status: "error",
-      message:
-        "Supabase is not configured yet. Add your Supabase keys to .env.local.",
-    };
+async function diagnoseApprovedUserAuth(
+  email: string,
+  authErrorMessage?: string
+): Promise<string> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return diagnoseSignInFailure({
+      authErrorMessage,
+      authUserExists: true,
+      emailConfirmed: true,
+      userRecordActive: null,
+    });
   }
 
-  const rawEmail = String(formData.get("email") ?? "");
-  const email = normalizeEmail(rawEmail);
+  try {
+    const adminClient = createAdminClient();
+    const { data: userRow } = await adminClient
+      .from("users")
+      .select("id, is_active")
+      .eq("email", email)
+      .maybeSingle<Pick<UserRecord, "id" | "is_active">>();
 
-  if (!EMAIL_REGEX.test(email)) {
-    return {
-      status: "error",
-      message: "Enter a valid email address.",
-    };
+    if (!userRow) {
+      return diagnoseSignInFailure({
+        authErrorMessage,
+        authUserExists: false,
+        emailConfirmed: false,
+        userRecordActive: null,
+      });
+    }
+
+    const { data: authData } = await adminClient.auth.admin.getUserById(
+      userRow.id
+    );
+    const authUser = authData?.user ?? null;
+
+    return diagnoseSignInFailure({
+      authErrorMessage,
+      authUserExists: Boolean(authUser),
+      emailConfirmed: Boolean(authUser?.email_confirmed_at),
+      userRecordActive: userRow.is_active,
+    });
+  } catch {
+    return "Incorrect email or password. Try again or use Forgot password?.";
   }
-
-  const { approved, errorMessage } = await isEmailApproved(email);
-  if (errorMessage) {
-    return { status: "error", message: errorMessage };
-  }
-  if (!approved) {
-    return {
-      status: "error",
-      message:
-        "This email is not on the approved HIGHFLIERS list. Contact your program host if you need access.",
-    };
-  }
-
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      shouldCreateUser: true,
-      emailRedirectTo: `${getAppUrl()}/auth/callback`,
-    },
-  });
-
-  if (error) {
-    return {
-      status: "error",
-      message: error.message || "Could not send sign-in link.",
-    };
-  }
-
-  return {
-    status: "success",
-    message: `Sign-in link sent to ${email}. Check your inbox to continue.`,
-  };
 }
 
 export async function signInWithPasswordAction(
@@ -147,9 +130,10 @@ export async function signInWithPasswordAction(
   });
 
   if (error || !data.user) {
+    const diagnosed = await diagnoseApprovedUserAuth(email, error?.message);
     return {
       status: "error",
-      message: "Invalid email or password.",
+      message: diagnosed,
     };
   }
 
@@ -163,8 +147,12 @@ export async function signInWithPasswordAction(
     await supabase.auth.signOut();
     return {
       status: "error",
-      message: "Your account is inactive or not approved for access.",
+      message: "Your account is inactive or blocked. Contact an admin.",
     };
+  }
+
+  if (userRecord.must_change_password) {
+    redirect("/change-password");
   }
 
   redirect(getHomeRouteForRole(userRecord.role));

@@ -2,27 +2,31 @@
 
 :root {
   --hf-blue: #0a73f0;
-  --hf-blue-hover: #085ec4;
+  --hf-blue-hover: #005ac1;
+  --hf-blue-dark: #005ac1;
   --hf-black: #000000;
   --hf-white: #ffffff;
   --hf-grey: #f1f1f3;
-  --hf-border: #d4d4d8;
+  --hf-muted: #454749;
+  --hf-border: #e2e2e4;
 
   /* Participant status tokens (always paired with a text label) */
-  --hf-status-green: #15803d;
-  --hf-status-green-bg: #dcfce7;
-  --hf-status-amber: #b45309;
-  --hf-status-amber-bg: #fef3c7;
+  --hf-status-green: #006d30;
+  --hf-status-green-bg: #c5ffca;
+  --hf-status-amber: #9b4500;
+  --hf-status-amber-bg: #ffede5;
   --hf-status-red: #b91c1c;
-  --hf-status-red-bg: #fee2e2;
+  --hf-status-red-bg: #ffedea;
 }
 
 @theme inline {
   --color-hf-blue: var(--hf-blue);
   --color-hf-blue-hover: var(--hf-blue-hover);
+  --color-hf-blue-dark: var(--hf-blue-dark);
   --color-hf-black: var(--hf-black);
   --color-hf-white: var(--hf-white);
   --color-hf-grey: var(--hf-grey);
+  --color-hf-muted: var(--hf-muted);
   --color-hf-border: var(--hf-border);
 
   --color-status-green: var(--hf-status-green);
@@ -32,7 +36,7 @@
   --color-status-red: var(--hf-status-red);
   --color-status-red-bg: var(--hf-status-red-bg);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
 }
 

@@ -17,6 +17,7 @@ import {
   blockParticipantAction,
   grantRestDayAction,
   recordMissAction,
+  resetParticipantPasswordAction,
   restoreParticipantAction,
   updateParticipantProfileAction,
   updateParticipantTargetsAction,
@@ -36,6 +37,8 @@ const DEFAULT_SLOTS: StudyDaySlot[] = [
 ];
 
 function StatusFeedback({ state }: { state: ParticipantAdminState }) {
+  const [copied, setCopied] = useState(false);
+
   if (state.status === "idle" || !state.message) return null;
   return (
     <div
@@ -46,7 +49,27 @@ function StatusFeedback({ state }: { state: ParticipantAdminState }) {
           : "border-status-green bg-status-green-bg text-status-green"
       }`}
     >
-      {state.message}
+      <p>{state.message}</p>
+      {state.tempPassword ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-hf-black bg-hf-white px-3 py-2 text-hf-black">
+          <code className="font-mono text-sm font-bold select-all">
+            {state.tempPassword}
+          </code>
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard?.writeText(state.tempPassword ?? "");
+              setCopied(true);
+            }}
+            className="cursor-pointer rounded-md bg-hf-black px-2.5 py-1 text-xs font-semibold text-hf-white"
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
+          <span className="text-[11px] text-neutral-600">
+            Shown once — not stored.
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -88,6 +111,11 @@ export function ParticipantManageClient({
 
   const [missState, missAction, missPending] = useActionState(
     recordMissAction,
+    initialState
+  );
+
+  const [resetPwdState, resetPwdAction, resetPwdPending] = useActionState(
+    resetParticipantPasswordAction,
     initialState
   );
 
@@ -369,6 +397,32 @@ export function ParticipantManageClient({
           </CardContent>
         </Card>
       </div>
+
+      {/* Backup Password Reset */}
+      <Card tone="white">
+        <CardHeader>
+          <CardTitle>Reset Password</CardTitle>
+          <CardDescription>
+            Generate a unique temporary password (shown once). The participant
+            will be forced to change it on next sign-in.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form action={resetPwdAction} className="space-y-4">
+            <StatusFeedback state={resetPwdState} />
+            <input type="hidden" name="target_user_id" value={targetUserId} />
+
+            <Button
+              type="submit"
+              variant="secondary"
+              size="md"
+              disabled={resetPwdPending}
+            >
+              {resetPwdPending ? "Resetting..." : "Reset password"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
       {/* Remove (Block Access) with Confirmation / Restore */}
       <Card tone="white">

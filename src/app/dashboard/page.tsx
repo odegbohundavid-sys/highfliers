@@ -3,9 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutAction } from "@/app/sign-in/actions";
-import { PortalNav } from "@/components/layout/portal-nav";
 import { ParticipantHomeClient } from "@/components/study/participant-home-client";
-import { Button, StatusBadge } from "@/components/ui";
 import { requireAuth } from "@/lib/auth/session";
 import {
   formatLagosDateTime,
@@ -26,12 +24,6 @@ import type {
 export const metadata: Metadata = {
   title: "Participant Home",
 };
-
-const statusLabelMap = {
-  green: "On Track",
-  amber: "Needs Attention",
-  red: "At Risk",
-} as const;
 
 async function DashboardContent() {
   const { user, profile } = await requireAuth();
@@ -113,45 +105,57 @@ async function DashboardContent() {
     : null;
 
   const status = profile?.status ?? "green";
+  const participantName = profile?.full_name || user.email;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-block rounded-lg bg-hf-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-hf-black">
-              HIGHFLIERS • {user.role}
-            </span>
-            <StatusBadge status={status} label={statusLabelMap[status]} />
-          </div>
-          <h1 className="mt-2 font-heading text-2xl font-bold text-hf-blue sm:text-3xl">
-            {profile?.full_name
-              ? `Welcome, ${profile.full_name}`
-              : "Participant Home"}
-          </h1>
-          <p className="mt-1 text-sm text-neutral-700">{user.email}</p>
+    <div className="space-y-5">
+      {/* Stitch Mobile-First Top Bar */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <span
+            className="inline-block h-2.5 w-2.5 rounded-full bg-hf-blue"
+            aria-hidden="true"
+          />
+          <span className="text-xs font-bold uppercase tracking-widest text-hf-black">
+            HIGHFLIERS
+          </span>
         </div>
 
         <div className="flex items-center gap-3">
+          <Link
+            href="/notifications"
+            className="text-xs font-semibold text-hf-muted hover:text-hf-black"
+          >
+            Alerts
+          </Link>
+          <Link
+            href="/change-password"
+            className="text-xs font-semibold text-hf-muted hover:text-hf-black"
+          >
+            Password
+          </Link>
           {user.role === "admin" ? (
             <Link
               href="/admin"
-              className="text-sm font-semibold text-hf-blue hover:underline"
+              className="text-xs font-bold text-hf-blue hover:underline"
             >
-              Open Admin Portal
+              Admin
             </Link>
           ) : null}
           <form action={signOutAction}>
-            <Button type="submit" variant="outline" size="sm">
+            <button
+              type="submit"
+              className="cursor-pointer text-xs font-semibold text-hf-muted hover:text-hf-black"
+            >
               Sign Out
-            </Button>
+            </button>
           </form>
         </div>
       </div>
 
-      <PortalNav />
-
       <ParticipantHomeClient
+        participantName={participantName}
+        participantStatus={status}
         initialLogs={logs ?? []}
         weekStartISO={weekStartISO}
         weekEndISO={weekEndISO}
@@ -169,11 +173,11 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <section className="bg-hf-grey py-10 sm:py-12">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <section className="min-h-screen bg-hf-white py-6">
+      <div className="mx-auto max-w-md px-5">
         <Suspense
           fallback={
-            <div className="h-96 rounded-2xl border border-hf-border bg-hf-white p-6" />
+            <div className="h-96 rounded-[20px] border border-hf-border bg-hf-grey p-6" />
           }
         >
           <DashboardContent />

@@ -8,6 +8,7 @@ const navLinks = [
   { href: "/#about", label: "About" },
   { href: "/#goals", label: "Goals" },
   { href: "/#host", label: "Meet Your Host" },
+  { href: "/testimonials", label: "Testimonials" },
   { href: "/#contact", label: "Contact" },
 ];
 

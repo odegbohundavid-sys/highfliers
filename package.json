@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/gpa/calculator.test.ts src/lib/admin/status.test.ts"
+    "test": "node --test src/lib/gpa/calculator.test.ts src/lib/gpa/results.test.ts src/lib/admin/status.test.ts src/lib/auth/password.test.ts src/lib/registration/validation.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

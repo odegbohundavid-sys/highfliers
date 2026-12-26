@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
+import { Suspense } from "react";
+import { LayoutShell } from "@/components/layout/layout-shell";
 import "./globals.css";
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -57,9 +57,9 @@ export default function RootLayout({
       className={`${montserrat.variable} ${inter.variable} h-full`}
     >
       <body className="flex min-h-full flex-col bg-hf-white text-hf-black">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <Suspense fallback={<main className="flex-1">{children}</main>}>
+          <LayoutShell>{children}</LayoutShell>
+        </Suspense>
       </body>
     </html>
   );

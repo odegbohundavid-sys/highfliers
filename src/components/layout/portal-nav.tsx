@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const portalLinks = [
   { href: "/dashboard", label: "Home" },
   { href: "/planner", label: "GPA & Courses" },
+  { href: "/results", label: "Results & CGPA" },
   { href: "/reviews", label: "Sunday Review" },
   { href: "/sessions", label: "Sessions & Attendance" },
   { href: "/announcements", label: "Announcements" },

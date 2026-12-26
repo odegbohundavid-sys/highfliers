@@ -27,9 +27,11 @@ import type {
 import {
   AddParticipantForm,
   CreateAnnouncementForm,
+  CreateLoginInlineForm,
   CreateSessionForm,
   GradeScaleForm,
   MarkAttendanceForm,
+  ResetPasswordInlineButton,
 } from "./admin-content-forms";
 import { WhatsAppLinkForm } from "./whatsapp-link-form";
 
@@ -97,6 +99,7 @@ async function AdminContent() {
       : DEFAULT_GRADE_SCALE;
 
   const userById = new Map((allUsers ?? []).map((u) => [u.id, u]));
+  const userByEmail = new Map((allUsers ?? []).map((u) => [u.email, u]));
 
   const goalByUserId = new Map<string, Goal>();
   for (const goal of participantGoals ?? []) {
@@ -165,7 +168,25 @@ async function AdminContent() {
           <p className="mt-1 text-sm text-neutral-700">{user.email}</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/registration"
+            className="text-sm font-semibold text-hf-blue hover:underline"
+          >
+            Registration
+          </Link>
+          <Link
+            href="/admin/results"
+            className="text-sm font-semibold text-hf-blue hover:underline"
+          >
+            Results &amp; CGPA
+          </Link>
+          <Link
+            href="/admin/testimonials"
+            className="text-sm font-semibold text-hf-blue hover:underline"
+          >
+            Testimonials
+          </Link>
           <Link
             href="/resources"
             className="text-sm font-semibold text-hf-blue hover:underline"
@@ -177,6 +198,12 @@ async function AdminContent() {
             className="text-sm font-semibold text-hf-blue hover:underline"
           >
             Notifications
+          </Link>
+          <Link
+            href="/change-password"
+            className="text-sm font-semibold text-hf-blue hover:underline"
+          >
+            Change Password
           </Link>
           <Link
             href="/dashboard"
@@ -265,6 +292,7 @@ async function AdminContent() {
                         status={missStatus.status}
                         label={statusLabelMap[missStatus.status]}
                       />
+                      <ResetPasswordInlineButton userId={p.user_id} />
                       <Link
                         href={`/admin/participants/${p.user_id}`}
                         className="inline-flex min-h-[38px] items-center rounded-xl bg-hf-black px-3.5 py-2 text-xs font-semibold text-hf-white transition-colors hover:bg-neutral-800"
@@ -393,35 +421,50 @@ async function AdminContent() {
         <CardContent>
           {approvedEmails && approvedEmails.length > 0 ? (
             <ul className="divide-y divide-hf-border text-sm">
-              {approvedEmails.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-2.5"
-                >
-                  <div>
-                    <p className="font-semibold text-hf-black">{entry.email}</p>
-                    {entry.full_name ? (
-                      <p className="text-xs text-neutral-600">
-                        {entry.full_name}
+              {approvedEmails.map((entry) => {
+                const hasAccount = userByEmail.has(entry.email);
+                return (
+                  <li
+                    key={entry.id}
+                    className="flex flex-wrap items-center justify-between gap-3 py-3"
+                  >
+                    <div>
+                      <p className="font-semibold text-hf-black">
+                        {entry.email}
                       </p>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-semibold">
-                    <span className="rounded-lg bg-hf-grey px-2.5 py-1 uppercase text-hf-black">
-                      {entry.role}
-                    </span>
-                    <span
-                      className={`rounded-lg px-2.5 py-1 ${
-                        entry.is_active
-                          ? "bg-status-green-bg text-status-green"
-                          : "bg-status-red-bg text-status-red"
-                      }`}
-                    >
-                      {entry.is_active ? "Active" : "Blocked"}
-                    </span>
-                  </div>
-                </li>
-              ))}
+                      {entry.full_name ? (
+                        <p className="text-xs text-neutral-600">
+                          {entry.full_name}
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                      {!hasAccount && entry.is_active ? (
+                        <CreateLoginInlineForm
+                          email={entry.email}
+                          role={entry.role}
+                        />
+                      ) : (
+                        <span className="rounded-lg bg-hf-grey px-2.5 py-1 text-neutral-700">
+                          {hasAccount ? "Login ready" : "No login"}
+                        </span>
+                      )}
+                      <span className="rounded-lg bg-hf-grey px-2.5 py-1 uppercase text-hf-black">
+                        {entry.role}
+                      </span>
+                      <span
+                        className={`rounded-lg px-2.5 py-1 ${
+                          entry.is_active
+                            ? "bg-status-green-bg text-status-green"
+                            : "bg-status-red-bg text-status-red"
+                        }`}
+                      >
+                        {entry.is_active ? "Active" : "Blocked"}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="text-sm text-neutral-600">

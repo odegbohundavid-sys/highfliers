@@ -1,13 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { generateTemporaryPassword } from "@/lib/auth/password";
 import { normalizeEmail, requireAdmin } from "@/lib/auth/session";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { AttendanceStatus, GradeScaleEntry, UserRole } from "@/types/database";
 
 export interface AdminSettingState {
   status: "idle" | "error" | "success";
   message?: string;
+  tempPassword?: string;
 }
 
 export async function updateWhatsAppLinkAction(
@@ -249,10 +252,147 @@ export async function addApprovedEmailAction(
     return { status: "error", message: "Could not add email to allowlist." };
   }
 
+  const adminClient = createAdminClient();
+  const { data: existingUser } = await adminClient
+    .from("users")
+    .select("id")
+    .eq("email", email)
+    .maybeSingle<{ id: string }>();
+
+  if (existingUser) {
+    revalidatePath("/admin");
+    return {
+      status: "success",
+      message: `${email} updated on the approved list (login already exists).`,
+    };
+  }
+
+  const tempPassword = generateTemporaryPassword(12);
+  const { data: createdAuth, error: authError } =
+    await adminClient.auth.admin.createUser({
+      email,
+      password: tempPassword,
+      email_confirm: true,
+    });
+
+  if (authError || !createdAuth.user) {
+    return {
+      status: "error",
+      message:
+        authError?.message ||
+        "Approved email saved, but could not create auth login.",
+    };
+  }
+
+  await adminClient
+    .from("users")
+    .update({ must_change_password: true, role, is_active: true })
+    .eq("id", createdAuth.user.id);
+
   revalidatePath("/admin");
   return {
     status: "success",
-    message: `${email} added to the approved list as ${role}.`,
+    message: `Login created for ${email}. Share this one-time temporary password (forced change at first sign-in):`,
+    tempPassword,
+  };
+}
+
+export async function createLoginForApprovedEmailAction(
+  _prevState: AdminSettingState,
+  formData: FormData
+): Promise<AdminSettingState> {
+  await requireAdmin();
+
+  const email = normalizeEmail(String(formData.get("email") ?? ""));
+  const roleRaw = String(formData.get("role") ?? "participant");
+  const role: UserRole = roleRaw === "admin" ? "admin" : "participant";
+
+  if (!EMAIL_REGEX.test(email)) {
+    return { status: "error", message: "Invalid email address." };
+  }
+
+  const adminClient = createAdminClient();
+  const { data: existingUser } = await adminClient
+    .from("users")
+    .select("id")
+    .eq("email", email)
+    .maybeSingle<{ id: string }>();
+
+  if (existingUser) {
+    return {
+      status: "error",
+      message: "A login account already exists for this email.",
+    };
+  }
+
+  const tempPassword = generateTemporaryPassword(12);
+  const { data: createdAuth, error: authError } =
+    await adminClient.auth.admin.createUser({
+      email,
+      password: tempPassword,
+      email_confirm: true,
+    });
+
+  if (authError || !createdAuth.user) {
+    return {
+      status: "error",
+      message: authError?.message || "Could not create login account.",
+    };
+  }
+
+  await adminClient
+    .from("users")
+    .update({ must_change_password: true, role, is_active: true })
+    .eq("id", createdAuth.user.id);
+
+  revalidatePath("/admin");
+  return {
+    status: "success",
+    message: `Login created for ${email}. Share this one-time temporary password:`,
+    tempPassword,
+  };
+}
+
+export async function resetUserPasswordAction(
+  _prevState: AdminSettingState,
+  formData: FormData
+): Promise<AdminSettingState> {
+  await requireAdmin();
+
+  const targetUserId = String(formData.get("user_id") ?? "").trim();
+  if (!targetUserId) {
+    return { status: "error", message: "Missing user ID." };
+  }
+
+  const tempPassword = generateTemporaryPassword(12);
+  const adminClient = createAdminClient();
+  const { error: authError } = await adminClient.auth.admin.updateUserById(
+    targetUserId,
+    {
+      password: tempPassword,
+      email_confirm: true,
+    }
+  );
+
+  if (authError) {
+    return {
+      status: "error",
+      message: authError.message || "Could not reset password.",
+    };
+  }
+
+  await adminClient
+    .from("users")
+    .update({ must_change_password: true })
+    .eq("id", targetUserId);
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/participants/${targetUserId}`);
+
+  return {
+    status: "success",
+    message: "Temporary password reset (shown once; forced change at next sign-in):",
+    tempPassword,
   };
 }
 

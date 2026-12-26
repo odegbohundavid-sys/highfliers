@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   Card,
   CardContent,
@@ -7,6 +8,8 @@ import {
   CardTitle,
   buttonClasses,
 } from "@/components/ui";
+import { formatLagosDateTime } from "@/lib/date/lagos";
+import { fetchPublicRegistrationStatus } from "@/lib/registration/status";
 
 const programGoals = [
   {
@@ -36,6 +39,58 @@ const programGoals = [
   },
 ];
 
+async function RegistrationCallout() {
+  const status = await fetchPublicRegistrationStatus();
+
+  if (status.currently_open) {
+    return (
+      <div className="space-y-2 pt-1">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/register"
+            className={buttonClasses({ variant: "primary", size: "lg" })}
+          >
+            Register for Cohort {status.cohort}
+          </Link>
+          <Link
+            href="/sign-in"
+            className={buttonClasses({ variant: "outline", size: "lg" })}
+          >
+            Sign In
+          </Link>
+        </div>
+        {status.closes_at ? (
+          <p className="text-xs font-semibold text-hf-muted">
+            Closes {formatLagosDateTime(status.closes_at)} (Africa/Lagos)
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3 pt-1">
+      <p className="inline-block rounded-lg border border-hf-border bg-hf-grey px-3 py-1.5 text-xs font-bold text-hf-black">
+        Registration is currently closed.
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Link
+          href="/sign-in"
+          className={buttonClasses({ variant: "primary", size: "lg" })}
+        >
+          Sign In
+        </Link>
+        <Link
+          href="/#goals"
+          className={buttonClasses({ variant: "outline", size: "lg" })}
+        >
+          Explore Program Goals
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default function AboutPage() {
   return (
     <div className="bg-hf-white">
@@ -55,20 +110,23 @@ export default function AboutPage() {
                 undergraduates set clear academic goals, build a reading habit
                 that fits their schedules, and stay accountable.
               </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  href="/sign-in"
-                  className={buttonClasses({ variant: "primary", size: "lg" })}
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/#goals"
-                  className={buttonClasses({ variant: "outline", size: "lg" })}
-                >
-                  Explore Program Goals
-                </Link>
-              </div>
+              <Suspense
+                fallback={
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <Link
+                      href="/sign-in"
+                      className={buttonClasses({
+                        variant: "primary",
+                        size: "lg",
+                      })}
+                    >
+                      Sign In
+                    </Link>
+                  </div>
+                }
+              >
+                <RegistrationCallout />
+              </Suspense>
             </div>
 
             <div className="lg:col-span-5">

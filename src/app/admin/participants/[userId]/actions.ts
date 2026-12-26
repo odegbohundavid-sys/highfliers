@@ -2,13 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { computeParticipantMissStatus } from "@/lib/admin/status";
+import { generateTemporaryPassword } from "@/lib/auth/password";
 import { requireAdmin } from "@/lib/auth/session";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Miss, MissType, StudyDaySlot } from "@/types/database";
 
 export interface ParticipantAdminState {
   status: "idle" | "error" | "success";
   message?: string;
+  tempPassword?: string;
 }
 
 const VALID_LEVELS = new Set([100, 200, 300, 400, 500, 600]);
@@ -365,4 +368,47 @@ export async function saveMentorFeedbackAction(
   revalidateParticipantPaths(targetUserId);
   revalidatePath("/reviews");
   return { status: "success", message: "Mentor feedback saved." };
+}
+
+export async function resetParticipantPasswordAction(
+  _prevState: ParticipantAdminState,
+  formData: FormData
+): Promise<ParticipantAdminState> {
+  await requireAdmin();
+
+  const targetUserId = String(formData.get("target_user_id") ?? "").trim();
+
+  if (!targetUserId) {
+    return { status: "error", message: "Missing participant ID." };
+  }
+
+  const tempPassword = generateTemporaryPassword(12);
+  const adminClient = createAdminClient();
+  const { error: authError } = await adminClient.auth.admin.updateUserById(
+    targetUserId,
+    {
+      password: tempPassword,
+      email_confirm: true,
+    }
+  );
+
+  if (authError) {
+    return {
+      status: "error",
+      message: authError.message || "Could not reset password.",
+    };
+  }
+
+  await adminClient
+    .from("users")
+    .update({ must_change_password: true })
+    .eq("id", targetUserId);
+
+  revalidateParticipantPaths(targetUserId);
+  return {
+    status: "success",
+    message:
+      "Temporary password generated (shown once; participant will be forced to change it at next sign-in):",
+    tempPassword,
+  };
 }

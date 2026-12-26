@@ -63,13 +63,21 @@ export async function getCurrentAuthContext(): Promise<AuthContext | null> {
 }
 
 /**
- * Ensures the caller is an active authenticated user; redirects to /sign-in otherwise.
+ * Ensures the caller is an active authenticated user.
+ * Enforces forced password change on the server unless `allowForcedPasswordChange` is true.
  */
-export async function requireAuth(): Promise<AuthContext> {
+export async function requireAuth(options?: {
+  allowForcedPasswordChange?: boolean;
+}): Promise<AuthContext> {
   const ctx = await getCurrentAuthContext();
   if (!ctx) {
     redirect("/sign-in");
   }
+
+  if (ctx.user.must_change_password && !options?.allowForcedPasswordChange) {
+    redirect("/change-password");
+  }
+
   return ctx;
 }
 
