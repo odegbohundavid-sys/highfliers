@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/evening-reminder",
+      "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/cron/midnight-check",
+      "schedule": "5 23 * * *"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --hf-blue: #0a73f0;
+  --hf-blue-hover: #085ec4;
+  --hf-black: #000000;
+  --hf-white: #ffffff;
+  --hf-grey: #f1f1f3;
+  --hf-border: #d4d4d8;
+
+  /* Participant status tokens (always paired with a text label) */
+  --hf-status-green: #15803d;
+  --hf-status-green-bg: #dcfce7;
+  --hf-status-amber: #b45309;
+  --hf-status-amber-bg: #fef3c7;
+  --hf-status-red: #b91c1c;
+  --hf-status-red-bg: #fee2e2;
+}
+
+@theme inline {
+  --color-hf-blue: var(--hf-blue);
+  --color-hf-blue-hover: var(--hf-blue-hover);
+  --color-hf-black: var(--hf-black);
+  --color-hf-white: var(--hf-white);
+  --color-hf-grey: var(--hf-grey);
+  --color-hf-border: var(--hf-border);
+
+  --color-status-green: var(--hf-status-green);
+  --color-status-green-bg: var(--hf-status-green-bg);
+  --color-status-amber: var(--hf-status-amber);
+  --color-status-amber-bg: var(--hf-status-amber-bg);
+  --color-status-red: var(--hf-status-red);
+  --color-status-red-bg: var(--hf-status-red-bg);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background-color: var(--hf-white);
+  color: var(--hf-black);
+}
+
+body {
+  background-color: var(--hf-white);
+  color: var(--hf-black);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Simple square bullets for program lists */
+.hf-square-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.hf-square-list > li {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.hf-square-list > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.45rem;
+  height: 0.45rem;
+  background-color: var(--hf-blue);
+}
